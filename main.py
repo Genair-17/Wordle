@@ -1,6 +1,8 @@
 '''librerias'''
 import linecache
 import random
+from datetime import date
+
 
 YELLOW = '\033[33m'
 GREEN = '\033[32m'
@@ -188,9 +190,69 @@ def abre_archivo():
 def escribe_score(puntos):
     puntos = str(puntos)
     nombre = str(input("escribe tu nombre\n"))
+    fecha = str(date.today())
+
+    puntos_str = nombre + " " + puntos + " " + fecha
+
     f = open("registro.txt", "a")
-    f.write("Nombre:"+ " " + nombre + ",  " + "puntaje: " + " "+ puntos + "\n")
+    f.write(puntos_str + "\n")
     f.close()
+
+
+def convierte_arch_mat(archivo):
+    f = open(archivo, "r")
+    mat_puntos = []
+    lines = f.readlines()
+
+    for line in lines:
+        if line.strip() != "":
+            lista = line.split()
+            mat_puntos.append(lista)
+
+    f.close()
+    return mat_puntos
+
+
+def ordena_matriz(matriz):
+    matriz.sort(key=lambda x: int(x[1]), reverse=True)
+    return matriz
+
+
+def regresa_archivo(matriz):
+    parrafo = ""
+
+    for linea in matriz:
+        renglon = ""
+
+        for element in linea:
+            renglon = renglon + str(element) + " "
+
+        parrafo = parrafo + renglon + "\n"
+
+    f = open("registro.txt", "w")
+    f.write(parrafo)
+    f.close()
+
+
+def crea_loop(puntos):
+    ans_2 = input("Quieres guardar tu puntaje? S/N\n")
+
+    if ans_2.lower() == "s" or ans_2.lower() == "si":
+        escribe_score(puntos)
+        print("El registro de puntajes es:")
+        puntos_mat = convierte_arch_mat("registro.txt")
+        puntos_mat = ordena_matriz(puntos_mat)
+        regresa_archivo(puntos_mat)
+        abre_archivo()
+
+
+
+    ans_1 = input("quieres jugar de nuevo ? S/N\n")
+
+    if ans_1.lower() == "s" or ans_1.lower() == "si":
+        main()
+
+
 
 def main():
     print("Bienvenido a wordle, \nhay una palabra misteriosa de 5 letras que tienes que encontrar," 
@@ -225,6 +287,7 @@ def main():
             puntos = puntos + suma_puntos_letras(guess_list, word_list)
             attempts = attempts + 1
 
+
     if veredict == "win": 
         print("you win !")
         puntos = puntos + suma_puntos_letras(guess_list, word_list)
@@ -239,20 +302,7 @@ def main():
 
     puntos = suma_puntos_attempts(attempts,puntos)
     print("puntos: ", puntos)
-    return puntos
 
-puntos = main()
+    crea_loop(puntos)
 
-ans_2 = input("Quieres guardar tu puntaje? S/N\n")
-
-if ans_2 == "S":
-    escribe_score(puntos)
-    print("El registro de puntajes es:")
-    abre_archivo()
-
-
-ans_1 = input("quieres jugar de nuevo ? S/N\n")
-
-if ans_1 == "S":
-    main()
-
+main()
